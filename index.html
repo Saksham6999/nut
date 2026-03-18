@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nutora — Clean Daily Nutrition</title>
+<script>(function(){const t=localStorage.getItem('n-theme')||'dark';document.documentElement.setAttribute('data-theme',t);})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* ── DARK THEME (default) ── */
+:root{
+  --A:#e07a2a; --AL:#f0a44e; --Adim:rgba(224,122,42,0.12);
+  --G:#4e8230; --GL:#6aaa48;
+  --C:#f0e6d4; --C60:rgba(240,230,212,0.60); --C35:rgba(240,230,212,0.35);
+  --C20:rgba(240,230,212,0.20); --C10:rgba(240,230,212,0.10); --C05:rgba(240,230,212,0.05);
+  --bg:#080603; --bgC:#120d07; --bgS:#160f08;
+  --bdr:rgba(224,122,42,0.10); --bdr20:rgba(224,122,42,0.20);
+  --navbg:rgba(8,6,3,0.92); --hint:rgba(240,230,212,0.22);
+}
+/* ── LIGHT THEME ── */
+[data-theme="light"]{
+  --A:#c86018; --AL:#e07828; --Adim:rgba(200,96,24,0.10);
+  --G:#386818; --GL:#508830;
+  --C:#1c1208; --C60:rgba(28,18,8,0.60); --C35:rgba(28,18,8,0.35);
+  --C20:rgba(28,18,8,0.20); --C10:rgba(28,18,8,0.10); --C05:rgba(28,18,8,0.05);
+  --bg:#f8f3ea; --bgC:#ffffff; --bgS:#f0e8d8;
+  --bdr:rgba(160,90,20,0.13); --bdr20:rgba(160,90,20,0.22);
+  --navbg:rgba(248,243,234,0.94); --hint:rgba(28,18,8,0.22);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);color:var(--C);
+  font-family:'DM Sans',sans-serif;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  transition:background .4s,color .4s;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.024;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  padding:20px 6%;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(to bottom,var(--navbg) 0%,transparent 100%);
+  backdrop-filter:blur(14px);transition:background .4s;
+}
+.nlogo{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--A);letter-spacing:.04em;}
+.nlinks{display:flex;align-items:center;gap:30px;list-style:none;}
+.nlinks li a{color:var(--C);text-decoration:none;font-size:13px;font-weight:300;opacity:.5;letter-spacing:.08em;transition:opacity .25s;}
+.nlinks li a:hover{opacity:1;}
+.norder{background:var(--A);color:#080603 !important;padding:9px 22px;border-radius:40px;font-size:12px;font-weight:600 !important;letter-spacing:.06em;opacity:1 !important;transition:all .25s;}
+.norder:hover{background:var(--AL) !important;transform:translateY(-1px);}
+.tbtn{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--Adim);border:1px solid var(--bdr);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--A);transition:all .25s;
+}
+.tbtn:hover{background:rgba(224,122,42,.2);transform:rotate(18deg);}
+
+/* ── HERO ── */
+.hero{min-height:100vh;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:120px 6% 80px;}
+.hrad{
+  position:absolute;inset:0;transition:background .4s;
+  background:radial-gradient(ellipse 60% 50% at 25% 45%,rgba(74,122,40,.13) 0%,transparent 70%),radial-gradient(ellipse 50% 60% at 75% 55%,rgba(224,122,42,.10) 0%,transparent 70%);
+}
+[data-theme="light"] .hrad{background:radial-gradient(ellipse 60% 50% at 25% 45%,rgba(74,122,40,.07) 0%,transparent 70%),radial-gradient(ellipse 50% 60% at 75% 55%,rgba(200,96,24,.07) 0%,transparent 70%);}
+#cvs{position:absolute;inset:0;pointer-events:none;}
+.hcont{position:relative;z-index:2;max-width:860px;}
+.hbadge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--Adim);border:1px solid var(--bdr20);border-radius:40px;
+  padding:6px 18px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--AL);margin-bottom:32px;
+  opacity:0;animation:fU .9s ease .2s forwards;
+}
+.bdot{width:6px;height:6px;border-radius:50%;background:var(--A);animation:pulse 2s ease-in-out infinite;}
+.htitle{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(52px,9vw,104px);font-weight:700;line-height:.95;letter-spacing:-.01em;margin-bottom:16px;
+  opacity:0;animation:fU .9s ease .4s forwards;
+}
+.htitle .em{display:block;font-style:italic;color:var(--A);}
+.htitle .sub{display:block;font-size:clamp(20px,3.2vw,40px);font-weight:400;font-style:normal;color:var(--C60);margin-top:12px;letter-spacing:.02em;}
+.htag{font-size:clamp(11px,1.5vw,14px);font-weight:300;letter-spacing:.14em;color:var(--C35);margin-bottom:50px;text-transform:uppercase;opacity:0;animation:fU .9s ease .65s forwards;}
+.hbtns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;opacity:0;animation:fU .9s ease .85s forwards;}
+.bp{background:var(--A);color:#080603;padding:15px 36px;border-radius:40px;font-size:13px;font-weight:600;letter-spacing:.06em;text-decoration:none;transition:all .3s;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.bp:hover{background:var(--AL);transform:translateY(-3px);box-shadow:0 12px 32px rgba(224,122,42,.28);}
+.bg2{background:transparent;color:var(--C);padding:15px 36px;border-radius:40px;font-size:13px;font-weight:300;letter-spacing:.06em;text-decoration:none;border:1px solid var(--C20);transition:all .3s;}
+.bg2:hover{border-color:var(--C60);transform:translateY(-3px);}
+.hstats{display:flex;gap:52px;justify-content:center;margin-top:68px;opacity:0;animation:fU .9s ease 1.05s forwards;}
+.snum{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--A);display:block;}
+.slbl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--C35);margin-top:3px;display:block;}
+.hscrl{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;animation:fU 1s ease 1.3s forwards;}
+.scrlbl{font-size:9px;letter-spacing:.22em;color:var(--C35);text-transform:uppercase;}
+.scrail{width:1px;height:44px;background:linear-gradient(to bottom,var(--A),transparent);animation:spulse 1.8s ease-in-out infinite;}
+
+/* ── TICKER ── */
+.ticker{padding:60px 0;border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);background:var(--bgS);overflow:hidden;transition:background .4s;}
+.tinner{display:inline-flex;gap:64px;white-space:nowrap;animation:tick 24s linear infinite;}
+.ti{font-family:'Playfair Display',serif;font-size:clamp(26px,3.8vw,46px);font-weight:400;font-style:italic;color:var(--C20);flex-shrink:0;}
+.ti.hi{color:var(--A);}
+
+/* ── PRODUCTS ── */
+.prods{padding:128px 6%;}
+.sechead{text-align:center;margin-bottom:80px;}
+.seceye{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--A);display:block;margin-bottom:14px;}
+.sectitle{font-family:'Playfair Display',serif;font-size:clamp(34px,5vw,56px);line-height:1.08;}
+.sectitle em{font-style:italic;color:var(--A);}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:20px;max-width:1160px;margin:0 auto;}
+
+/* ── CARD ── */
+.pc{position:relative;border-radius:20px;overflow:hidden;height:560px;border:1px solid var(--bdr);background:var(--bgC);cursor:pointer;transition:border-color .3s,box-shadow .3s;}
+.pc:hover{border-color:var(--bdr20);box-shadow:0 24px 60px rgba(0,0,0,.25);}
+[data-theme="light"] .pc:hover{box-shadow:0 24px 60px rgba(160,90,20,.12);}
+
+/* Card BGs dark */
+.cn .cbg{background:radial-gradient(ellipse 55% 45% at 65% 25%,rgba(180,85,18,.38) 0%,transparent 65%),radial-gradient(ellipse 40% 50% at 15% 75%,rgba(120,55,8,.28) 0%,transparent 55%),linear-gradient(155deg,#1c1008 0%,#0a0603 100%);}
+.cs .cbg{background:radial-gradient(ellipse 55% 45% at 40% 25%,rgba(35,95,22,.38) 0%,transparent 65%),radial-gradient(ellipse 40% 50% at 75% 75%,rgba(18,65,12,.28) 0%,transparent 55%),linear-gradient(155deg,#0c1508 0%,#050903 100%);}
+.ce .cbg{background:radial-gradient(ellipse 55% 45% at 55% 25%,rgba(195,125,14,.34) 0%,transparent 65%),radial-gradient(ellipse 40% 50% at 25% 75%,rgba(165,95,8,.24) 0%,transparent 55%),linear-gradient(155deg,#16100a 0%,#0a0603 100%);}
+/* Card BGs light */
+[data-theme="light"] .cn .cbg{background:radial-gradient(ellipse 55% 45% at 65% 25%,rgba(200,110,40,.12) 0%,transparent 65%),linear-gradient(155deg,#fff8f0 0%,#fff2e6 100%);}
+[data-theme="light"] .cs .cbg{background:radial-gradient(ellipse 55% 45% at 40% 25%,rgba(60,130,30,.10) 0%,transparent 65%),linear-gradient(155deg,#f4fcf0 0%,#eaf8e4 100%);}
+[data-theme="light"] .ce .cbg{background:radial-gradient(ellipse 55% 45% at 55% 25%,rgba(210,150,20,.12) 0%,transparent 65%),linear-gradient(155deg,#fffbee 0%,#fff5e0 100%);}
+.cbg{position:absolute;inset:0;transition:background .4s;}
+.cptcl{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
+
+/* Card front */
+.cfront{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;padding:32px;transition:opacity .45s ease,transform .45s ease;}
+.ctag{position:absolute;top:26px;right:26px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;padding:5px 14px;border-radius:20px;font-weight:500;}
+.cn .ctag{background:rgba(200,108,40,.18);color:#e89050;}
+.cs .ctag{background:rgba(70,150,40,.18);color:#70c048;}
+.ce .ctag{background:rgba(205,135,22,.18);color:#e0b040;}
+[data-theme="light"] .cn .ctag{background:rgba(200,108,40,.12);color:#a05020;}
+[data-theme="light"] .cs .ctag{background:rgba(60,130,30,.12);color:#3a7818;}
+[data-theme="light"] .ce .ctag{background:rgba(200,140,20,.12);color:#8a6010;}
+
+/* SVG illustration */
+.cill{display:block;margin-bottom:22px;filter:drop-shadow(0 12px 30px rgba(0,0,0,.55));transition:transform .5s cubic-bezier(.34,1.56,.64,1);width:120px;height:120px;}
+[data-theme="light"] .cill{filter:drop-shadow(0 8px 20px rgba(100,60,10,.22));}
+.pc:hover .cill{transform:translateY(-10px) scale(1.07);}
+.clbl{font-size:9px;letter-spacing:.22em;text-transform:uppercase;display:block;margin-bottom:7px;}
+.cn .clbl{color:#c87840;}[data-theme="light"] .cn .clbl{color:#a05020;}
+.cs .clbl{color:#5a9030;}[data-theme="light"] .cs .clbl{color:#3a7018;}
+.ce .clbl{color:#c89020;}[data-theme="light"] .ce .clbl{color:#8a6010;}
+.cname{font-family:'Playfair Display',serif;font-size:32px;font-weight:600;line-height:1.0;margin-bottom:8px;}
+.cdesc{font-size:13px;font-weight:300;color:var(--C60);line-height:1.6;margin-bottom:18px;}
+.chint{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.16em;color:var(--hint);}
+.chint::after{content:'';flex:1;height:1px;background:currentColor;}
+
+/* Card overlay — always dark for legibility */
+.cover{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;padding:28px 26px;transform:translateY(102%);transition:transform .52s cubic-bezier(.4,0,.2,1);overflow-y:auto;border-radius:20px;scrollbar-width:none;}
+.cover::-webkit-scrollbar{display:none;}
+.cn .cover{background:linear-gradient(158deg,#281408 0%,#160a04 100%);border:1px solid rgba(200,108,40,.25);}
+.cs .cover{background:linear-gradient(158deg,#0e1e08 0%,#081206 100%);border:1px solid rgba(70,150,40,.25);}
+.ce .cover{background:linear-gradient(158deg,#1e1408 0%,#120c04 100%);border:1px solid rgba(205,135,22,.25);}
+.pc:hover .cover{transform:translateY(0);}
+.pc:hover .cfront{opacity:0;transform:scale(.96);}
+
+/* Overlay internals (always on dark bg) */
+.oh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.otitle{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;color:#f0e6d4;}
+.oclose{width:28px;height:28px;border-radius:50%;background:rgba(240,230,212,.06);display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.4;cursor:pointer;}
+.osec{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(240,230,212,.4);margin-bottom:8px;display:block;}
+.irow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(240,230,212,.05);font-size:12.5px;color:#f0e6d4;}
+.irow:last-of-type{border-bottom:none;}
+.iname{flex:0 0 132px;font-weight:400;opacity:.75;}
+.itrack{flex:1;height:3px;background:rgba(240,230,212,.07);border-radius:3px;position:relative;overflow:hidden;}
+.ifill{position:absolute;left:0;top:0;height:100%;border-radius:3px;}
+.cn .ifill{background:linear-gradient(to right,#b86828,#e8a060);}
+.cs .ifill{background:linear-gradient(to right,#3a7820,#70b848);}
+.ce .ifill{background:linear-gradient(to right,#b88018,#e0b840);}
+.ipct{font-size:11px;color:rgba(240,230,212,.4);min-width:30px;text-align:right;font-weight:300;}
+.psec{margin-top:16px;}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.ppill{background:rgba(240,230,212,.04);border:1px solid rgba(240,230,212,.07);border-radius:12px;padding:10px 14px;transition:border-color .2s;}
+.ppill:hover{border-color:rgba(240,230,212,.15);}
+.ppsz{font-size:11px;font-weight:500;display:block;margin-bottom:2px;color:rgba(240,230,212,.5);}
+.ppmrp{font-size:19px;font-weight:600;display:block;line-height:1.1;}
+.ppcost{font-size:10px;color:rgba(240,230,212,.35);display:block;margin-top:2px;}
+.cn .ppmrp{color:#e89050;}.cs .ppmrp{color:#70c048;}.ce .ppmrp{color:#e0b040;}
+.octa{margin-top:16px;width:100%;padding:13px;border-radius:12px;font-size:13px;font-weight:600;letter-spacing:.06em;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .22s;flex-shrink:0;}
+.cn .octa{background:#c87030;color:#0a0503;}
+.cs .octa{background:#4e8230;color:#050903;}
+.ce .octa{background:#c89020;color:#0a0603;}
+.octa:hover{opacity:.82;transform:scale(.98);}
+
+/* ── BENEFITS ── */
+.benefits{padding:128px 6%;}
+.benin{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.bentxt .sectitle{margin-bottom:22px;}
+.bentxt>p{font-size:15px;font-weight:300;color:var(--C60);line-height:1.85;margin-bottom:34px;}
+.benlist{display:flex;flex-direction:column;gap:20px;}
+.brow{display:flex;gap:16px;align-items:flex-start;opacity:0;transform:translateX(-20px);transition:all .6s ease;}
+.brow.visible{opacity:1;transform:translateX(0);}
+.bico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--Adim);}
+.btxt h4{font-size:14px;font-weight:500;margin-bottom:4px;}
+.btxt p{font-size:13px;font-weight:300;color:var(--C60);line-height:1.6;}
+.benvis{position:relative;display:flex;align-items:center;justify-content:center;}
+.bring{width:360px;height:360px;border-radius:50%;border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;animation:spin 32s linear infinite;}
+.bringi{width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,var(--Adim),transparent 70%);border:1px solid rgba(224,122,42,.15);display:flex;align-items:center;justify-content:center;animation:spin 20s linear infinite reverse;}
+.bctr{text-align:center;animation:spin 20s linear infinite;}
+.bctr span{font-family:'Playfair Display',serif;font-size:40px;font-weight:700;color:var(--A);display:block;}
+.bctr p{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--C35);}
+
+/* ── HOW TO ORDER ── */
+.how{padding:128px 6%;background:var(--bgS);border-top:1px solid var(--bdr);text-align:center;transition:background .4s;}
+.howsteps{display:flex;justify-content:center;max-width:860px;margin:64px auto 0;flex-wrap:wrap;}
+.hstep{flex:1;min-width:200px;padding:0 24px;position:relative;opacity:0;transform:translateY(24px);transition:all .6s ease;}
+.hstep.visible{opacity:1;transform:translateY(0);}
+.hstep:not(:last-child)::after{content:'';position:absolute;right:0;top:28px;width:1px;height:60px;background:var(--bdr);}
+.snum{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:18px;color:var(--A);border:1px solid var(--bdr);}
+.stit{font-size:14px;font-weight:500;margin-bottom:6px;}
+.sdesc{font-size:12px;font-weight:300;color:var(--C60);line-height:1.65;}
+.howcta{margin-top:56px;display:inline-flex;align-items:center;gap:12px;background:var(--A);color:#080603;padding:16px 40px;border-radius:40px;font-size:14px;font-weight:600;letter-spacing:.05em;text-decoration:none;transition:all .3s;}
+.howcta:hover{background:var(--AL);transform:translateY(-3px);box-shadow:0 14px 36px rgba(224,122,42,.3);}
+
+/* ── FOOTER ── */
+footer{padding:56px 6% 40px;border-top:1px solid var(--bdr);display:flex;flex-direction:column;align-items:center;gap:22px;}
+.flogo{font-family:'Playfair Display',serif;font-size:26px;color:var(--A);}
+.ftag{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--C35);}
+.flinks{display:flex;gap:40px;list-style:none;}
+.flinks a{font-size:12px;letter-spacing:.08em;color:var(--C35);text-decoration:none;transition:color .2s;}
+.flinks a:hover{color:var(--C);}
+.fcopy{font-size:10px;letter-spacing:.06em;color:var(--C20);}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .85s ease,transform .85s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* ── KEYFRAMES ── */
+@keyframes fU{from{opacity:0;transform:translateY(32px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.85);}}
+@keyframes spulse{0%,100%{opacity:.8;}50%{opacity:.2;}}
+@keyframes tick{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+@keyframes fA{0%,100%{transform:translate(0,0) rotate(0deg);}25%{transform:translate(6px,-18px) rotate(90deg);}75%{transform:translate(-8px,12px) rotate(250deg);}}
+@keyframes fB{0%,100%{transform:translate(0,0) rotate(0deg);}33%{transform:translate(-10px,-14px) rotate(-120deg);}66%{transform:translate(12px,10px) rotate(-240deg);}}
+@keyframes fC{0%,100%{transform:translate(0,0) rotate(0deg);}40%{transform:translate(8px,20px) rotate(150deg);}80%{transform:translate(-6px,-8px) rotate(300deg);}}
+
+@media(max-width:768px){
+  .nlinks li:not(:last-child):not(:nth-last-child(2)){display:none;}
+  .hstats{gap:28px;}
+  .benin{grid-template-columns:1fr;}
+  .benvis{display:none;}
+  .hstep:not(:last-child)::after{display:none;}
+  .cards{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nlogo">Nutora</div>
+  <ul class="nlinks">
+    <li><a href="#products">Products</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#order">Order</a></li>
+    <li><a href="https://wa.me/918600636999?text=Hi%20Nutora!%20I'd%20like%20to%20order." class="norder">Buy Now</a></li>
+    <li>
+      <button class="tbtn" onclick="toggleTheme()" title="Toggle theme">
+        <svg id="i-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.78" y2="4.22"/></svg>
+        <svg id="i-moon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hrad"></div>
+  <canvas id="cvs"></canvas>
+  <div class="hcont">
+    <span class="hbadge"><span class="bdot"></span>No Preservatives · Plant Based · Made Fresh</span>
+    <h1 class="htitle">
+      Real Nuts.<br>
+      <span class="em">Real Seeds.</span>
+      <span class="sub">Everyday Nutrition. Anytime Snack.</span>
+    </h1>
+    <p class="htag">Clean Daily Nutrition — Pune, India</p>
+    <div class="hbtns">
+      <a href="#products" class="bp">Explore Products</a>
+      <a href="https://wa.me/918600636999?text=Hi%20Nutora!%20I'd%20like%20to%20order." class="bg2">Order via WhatsApp</a>
+    </div>
+    <div class="hstats">
+      <div><span class="snum">3</span><span class="slbl">Products</span></div>
+      <div><span class="snum">0</span><span class="slbl">Preservatives</span></div>
+      <div><span class="snum">100%</span><span class="slbl">Plant Based</span></div>
+      <div><span class="snum">6+</span><span class="slbl">Months Shelf Life</span></div>
+    </div>
+  </div>
+  <div class="hscrl"><span class="scrlbl">Scroll</span><div class="scrail"></div></div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="tinner">
+    <span class="ti hi">Everyday Nutrition.</span><span class="ti">Anytime Snack.</span>
+    <span class="ti hi">Clean Daily Nutrition.</span><span class="ti">No Preservatives.</span>
+    <span class="ti hi">Plant Based.</span><span class="ti">Made in Pune.</span>
+    <span class="ti hi">Everyday Nutrition.</span><span class="ti">Anytime Snack.</span>
+    <span class="ti hi">Clean Daily Nutrition.</span><span class="ti">No Preservatives.</span>
+    <span class="ti hi">Plant Based.</span><span class="ti">Made in Pune.</span>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="prods" id="products">
+  <div class="sechead reveal">
+    <span class="seceye">Product Portfolio</span>
+    <h2 class="sectitle">Three ways to <em>nourish</em> your day</h2>
+  </div>
+  <div class="cards">
+
+    <!-- NUT MIX -->
+    <div class="pc cn reveal">
+      <div class="cbg"></div><div class="cptcl" id="pt-n"></div>
+      <span class="ctag">Daily Nut Nutrition</span>
+      <div class="cfront"><div>
+        <!-- NUT MIX SVG -->
+        <svg class="cill" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="58" cy="58" rx="46" ry="42" fill="#c87030" opacity="0.07"/>
+          <g transform="rotate(-20,55,55)">
+            <ellipse cx="55" cy="55" rx="32" ry="19" fill="#a85820"/>
+            <ellipse cx="55" cy="53" rx="32" ry="18" fill="#c87030"/>
+            <ellipse cx="50" cy="46" rx="18" ry="8" fill="#e09050" opacity="0.38"/>
+            <line x1="43" y1="38" x2="40" y2="72" stroke="#905020" stroke-width="1.3" stroke-linecap="round" opacity="0.5"/>
+            <line x1="52" y1="36" x2="51" y2="74" stroke="#905020" stroke-width="1" stroke-linecap="round" opacity="0.38"/>
+            <line x1="62" y1="36" x2="63" y2="74" stroke="#905020" stroke-width="1" stroke-linecap="round" opacity="0.38"/>
+            <line x1="71" y1="38" x2="71" y2="72" stroke="#905020" stroke-width="1.3" stroke-linecap="round" opacity="0.45"/>
+          </g>
+          <path d="M83,16 C97,27 103,47 95,65 C90,76 79,80 71,75" stroke="#c07830" stroke-width="11" stroke-linecap="round" fill="none"/>
+          <path d="M83,16 C97,27 103,47 95,65 C90,76 79,80 71,75" stroke="#e8a858" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.45"/>
+          <ellipse cx="22" cy="82" rx="16" ry="10" transform="rotate(15,22,82)" fill="#3e7018"/>
+          <ellipse cx="22" cy="81" rx="11" ry="6" transform="rotate(15,22,82)" fill="#60a030" opacity="0.55"/>
+          <line x1="22" y1="73" x2="22" y2="91" stroke="#285810" stroke-width="1.5" stroke-linecap="round" opacity="0.65" transform="rotate(15,22,82)"/>
+          <circle cx="88" cy="88" r="9" fill="#1e0e06"/>
+          <ellipse cx="86" cy="85" rx="3.5" ry="2" fill="#3c1c08" opacity="0.65"/>
+          <circle cx="28" cy="97" r="8" fill="#7a1616"/>
+          <ellipse cx="27" cy="94" rx="3" ry="1.8" fill="#a02828" opacity="0.5"/>
+          <ellipse cx="72" cy="101" rx="5" ry="10" transform="rotate(-15,72,101)" fill="#4a7820" opacity="0.8"/>
+          <ellipse cx="55" cy="106" rx="4" ry="8" transform="rotate(10,55,106)" fill="#201e16" opacity="0.7"/>
+        </svg>
+        <span class="clbl">Nut Mix</span>
+        <h3 class="cname">Roasted &amp;<br>Glazed</h3>
+        <p class="cdesc">Honey &amp; olive oil glazed almonds, cashews, pistachios with dried berries &amp; raisins.</p>
+        <span class="chint">hover to explore</span>
+      </div></div>
+      <div class="cover">
+        <div class="oh"><span class="otitle">Nut Mix</span><span class="oclose">✕</span></div>
+        <span class="osec">Key Ingredients</span>
+        <div class="irow"><span class="iname">Almonds</span><div class="itrack"><div class="ifill" style="width:18%"></div></div><span class="ipct">18%</span></div>
+        <div class="irow"><span class="iname">Cashews</span><div class="itrack"><div class="ifill" style="width:16%"></div></div><span class="ipct">16%</span></div>
+        <div class="irow"><span class="iname">Pistachios</span><div class="itrack"><div class="ifill" style="width:10%"></div></div><span class="ipct">10%</span></div>
+        <div class="irow"><span class="iname">Pumpkin Seeds</span><div class="itrack"><div class="ifill" style="width:10%"></div></div><span class="ipct">10%</span></div>
+        <div class="irow"><span class="iname">Black Raisins</span><div class="itrack"><div class="ifill" style="width:9%"></div></div><span class="ipct">9%</span></div>
+        <div class="irow"><span class="iname">Cranberries</span><div class="itrack"><div class="ifill" style="width:7%"></div></div><span class="ipct">7%</span></div>
+        <div class="psec"><span class="osec">Pricing</span>
+          <div class="pgrid">
+            <div class="ppill"><span class="ppsz">200 g</span><span class="ppmrp">₹299</span><span class="ppcost">Cost ₹176</span></div>
+            <div class="ppill"><span class="ppsz">250 g</span><span class="ppmrp">₹349</span><span class="ppcost">Cost ₹220</span></div>
+            <div class="ppill"><span class="ppsz">500 g</span><span class="ppmrp">₹649</span><span class="ppcost">Cost ₹440</span></div>
+            <div class="ppill"><span class="ppsz">1 kg</span><span class="ppmrp">₹1,199</span><span class="ppcost">Cost ₹880</span></div>
+          </div>
+        </div>
+        <button class="octa" onclick="window.open('https://wa.me/918600636999?text=Hi%20Nutora!%20I%20want%20to%20order%20Nut%20Mix.')">Order via WhatsApp →</button>
+      </div>
+    </div>
+
+    <!-- SEED MIX -->
+    <div class="pc cs reveal" style="transition-delay:.14s">
+      <div class="cbg"></div><div class="cptcl" id="pt-s"></div>
+      <span class="ctag">Fiber &amp; Mineral Blend</span>
+      <div class="cfront"><div>
+        <!-- SEED MIX SVG -->
+        <svg class="cill" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="58" cy="56" rx="44" ry="40" fill="#4e8230" opacity="0.07"/>
+          <g transform="rotate(-14,44,52)">
+            <ellipse cx="44" cy="52" rx="14" ry="29" fill="#2a5c16"/>
+            <ellipse cx="44" cy="52" rx="10" ry="24" fill="#46801e" opacity="0.8"/>
+            <ellipse cx="39" cy="40" rx="4" ry="10" fill="#6eae36" opacity="0.28" transform="rotate(-8,39,40)"/>
+            <line x1="44" y1="24" x2="44" y2="80" stroke="#1c4410" stroke-width="1.4" stroke-linecap="round" opacity="0.45"/>
+          </g>
+          <g transform="rotate(22,78,43)">
+            <ellipse cx="78" cy="43" rx="10" ry="21" fill="#161414"/>
+            <line x1="72" y1="23" x2="71" y2="63" stroke="#343030" stroke-width="1.3" stroke-linecap="round" opacity="0.5"/>
+            <line x1="78" y1="22" x2="78" y2="64" stroke="#343030" stroke-width="1" stroke-linecap="round" opacity="0.38"/>
+            <line x1="84" y1="23" x2="85" y2="63" stroke="#343030" stroke-width="1.3" stroke-linecap="round" opacity="0.5"/>
+          </g>
+          <ellipse cx="28" cy="82" rx="7" ry="14" transform="rotate(8,28,82)" fill="#100e0e" opacity="0.88"/>
+          <ellipse cx="27" cy="79" rx="2" ry="5" transform="rotate(8,28,82)" fill="#242020" opacity="0.55"/>
+          <ellipse cx="92" cy="74" rx="6" ry="12" transform="rotate(-18,92,74)" fill="#dece88"/>
+          <ellipse cx="92" cy="74" rx="3.5" ry="7.5" transform="rotate(-18,92,74)" fill="#c4b068" opacity="0.5"/>
+          <ellipse cx="60" cy="91" rx="3.5" ry="7" transform="rotate(5,60,91)" fill="#7c5a24"/>
+          <ellipse cx="72" cy="89" rx="3" ry="6" transform="rotate(-15,72,89)" fill="#8c6828"/>
+          <circle cx="96" cy="52" r="3" fill="#1a1614" opacity="0.68"/>
+          <circle cx="90" cy="63" r="2.5" fill="#1a1614" opacity="0.58"/>
+          <circle cx="20" cy="52" r="2.5" fill="#121010" opacity="0.48"/>
+          <circle cx="100" cy="40" r="2" fill="#1a1614" opacity="0.42"/>
+          <circle cx="20" cy="65" r="2" fill="#121010" opacity="0.38"/>
+        </svg>
+        <span class="clbl">Seed Mix</span>
+        <h3 class="cname">Six Super<br>Seeds</h3>
+        <p class="cdesc">Pumpkin, sunflower, watermelon, melon, flax &amp; chia — zinc, magnesium &amp; omega-rich.</p>
+        <span class="chint">hover to explore</span>
+      </div></div>
+      <div class="cover">
+        <div class="oh"><span class="otitle">Seed Mix</span><span class="oclose">✕</span></div>
+        <span class="osec">Key Ingredients</span>
+        <div class="irow"><span class="iname">Pumpkin Seeds</span><div class="itrack"><div class="ifill" style="width:30%"></div></div><span class="ipct">30%</span></div>
+        <div class="irow"><span class="iname">Sunflower Seeds</span><div class="itrack"><div class="ifill" style="width:25%"></div></div><span class="ipct">25%</span></div>
+        <div class="irow"><span class="iname">Watermelon Seeds</span><div class="itrack"><div class="ifill" style="width:20%"></div></div><span class="ipct">20%</span></div>
+        <div class="irow"><span class="iname">Melon Seeds</span><div class="itrack"><div class="ifill" style="width:15%"></div></div><span class="ipct">15%</span></div>
+        <div class="irow"><span class="iname">Flax Seeds</span><div class="itrack"><div class="ifill" style="width:6%"></div></div><span class="ipct">6%</span></div>
+        <div class="irow"><span class="iname">Chia Seeds</span><div class="itrack"><div class="ifill" style="width:4%"></div></div><span class="ipct">4%</span></div>
+        <div class="psec"><span class="osec">Pricing</span>
+          <div class="pgrid">
+            <div class="ppill"><span class="ppsz">200 g</span><span class="ppmrp">₹229</span><span class="ppcost">Cost ₹122</span></div>
+            <div class="ppill"><span class="ppsz">250 g</span><span class="ppmrp">₹279</span><span class="ppcost">Cost ₹153</span></div>
+            <div class="ppill"><span class="ppsz">500 g</span><span class="ppmrp">₹499</span><span class="ppcost">Cost ₹305</span></div>
+            <div class="ppill"><span class="ppsz">1 kg</span><span class="ppmrp">₹899</span><span class="ppcost">Cost ₹610</span></div>
+          </div>
+        </div>
+        <button class="octa" onclick="window.open('https://wa.me/918600636999?text=Hi%20Nutora!%20I%20want%20to%20order%20Seed%20Mix.')">Order via WhatsApp →</button>
+      </div>
+    </div>
+
+    <!-- ENERGY POWDER -->
+    <div class="pc ce reveal" style="transition-delay:.28s">
+      <div class="cbg"></div><div class="cptcl" id="pt-e"></div>
+      <span class="ctag">Easy Daily Nutrition</span>
+      <div class="cfront"><div>
+        <!-- ENERGY POWDER SVG -->
+        <svg class="cill" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="50" cy="50" rx="38" ry="34" fill="#c89020" opacity="0.08"/>
+          <!-- spoon bowl -->
+          <ellipse cx="42" cy="42" rx="23" ry="16" fill="#9e6a1a"/>
+          <ellipse cx="42" cy="40" rx="23" ry="15" fill="#c48a38"/>
+          <ellipse cx="39" cy="36" rx="15" ry="9" fill="#e0a850" opacity="0.6"/>
+          <!-- spoon handle -->
+          <line x1="61" y1="52" x2="99" y2="107" stroke="#9e6a1a" stroke-width="13" stroke-linecap="round"/>
+          <line x1="61" y1="52" x2="99" y2="107" stroke="#c28830" stroke-width="7" stroke-linecap="round" opacity="0.45"/>
+          <!-- powder in bowl -->
+          <circle cx="35" cy="40" r="2.3" fill="#f0c860" opacity="0.72"/>
+          <circle cx="43" cy="36" r="2" fill="#e8bc58" opacity="0.78"/>
+          <circle cx="52" cy="40" r="1.8" fill="#f0c860" opacity="0.65"/>
+          <circle cx="40" cy="44" r="1.8" fill="#e8bc58" opacity="0.7"/>
+          <circle cx="48" cy="44" r="1.5" fill="#d8a848" opacity="0.62"/>
+          <circle cx="34" cy="45" r="1.4" fill="#d8a848" opacity="0.55"/>
+          <circle cx="56" cy="36" r="1.3" fill="#e8c060" opacity="0.5"/>
+          <!-- scattered powder -->
+          <circle cx="22" cy="55" r="1.8" fill="#e0b048" opacity="0.42"/>
+          <circle cx="18" cy="47" r="1.4" fill="#e0b048" opacity="0.36"/>
+          <circle cx="16" cy="60" r="1.2" fill="#d8a838" opacity="0.3"/>
+          <circle cx="27" cy="62" r="1.6" fill="#e0b048" opacity="0.38"/>
+          <circle cx="62" cy="42" r="1.5" fill="#c89828" opacity="0.36"/>
+          <circle cx="58" cy="52" r="1.8" fill="#d0a830" opacity="0.38"/>
+          <!-- motion arcs -->
+          <path d="M18,28 Q30,18 44,23" stroke="#c89040" stroke-width="1.5" opacity="0.28" fill="none" stroke-linecap="round"/>
+          <path d="M15,40 Q25,28 40,30" stroke="#c89040" stroke-width="1" opacity="0.2" fill="none" stroke-linecap="round"/>
+          <!-- faint background elements -->
+          <ellipse cx="91" cy="22" rx="15" ry="9" transform="rotate(-28,91,22)" fill="#c87030" opacity="0.16"/>
+          <ellipse cx="14" cy="82" rx="5" ry="11" transform="rotate(18,14,82)" fill="#4a7820" opacity="0.18"/>
+          <circle cx="66" cy="58" r="1.4" fill="#c09828" opacity="0.3"/>
+          <circle cx="54" cy="62" r="1.4" fill="#e0b848" opacity="0.33"/>
+        </svg>
+        <span class="clbl">Energy Powder</span>
+        <h3 class="cname">Superfood<br>Blend</h3>
+        <p class="cdesc">Ground nuts, seeds &amp; digestive spices. Mix 1–2 tsp with warm milk or smoothie.</p>
+        <span class="chint">hover to explore</span>
+      </div></div>
+      <div class="cover">
+        <div class="oh"><span class="otitle">Energy Powder</span><span class="oclose">✕</span></div>
+        <span class="osec">Key Ingredients</span>
+        <div class="irow"><span class="iname">Almonds (Badam)</span><div class="itrack"><div class="ifill" style="width:22%"></div></div><span class="ipct">22%</span></div>
+        <div class="irow"><span class="iname">Cashews (Kaju)</span><div class="itrack"><div class="ifill" style="width:18%"></div></div><span class="ipct">18%</span></div>
+        <div class="irow"><span class="iname">Watermelon Seeds</span><div class="itrack"><div class="ifill" style="width:12%"></div></div><span class="ipct">12%</span></div>
+        <div class="irow"><span class="iname">Pumpkin Seeds</span><div class="itrack"><div class="ifill" style="width:12%"></div></div><span class="ipct">12%</span></div>
+        <div class="irow"><span class="iname">Pistachios</span><div class="itrack"><div class="ifill" style="width:10%"></div></div><span class="ipct">10%</span></div>
+        <div class="irow"><span class="iname">Mishri + Elaichi</span><div class="itrack"><div class="ifill" style="width:6%"></div></div><span class="ipct">6%</span></div>
+        <div class="psec"><span class="osec">How to Use</span>
+          <div style="background:rgba(205,135,22,.08);border:1px solid rgba(205,135,22,.2);border-radius:12px;padding:14px 16px;margin-top:8px;">
+            <p style="font-size:12px;font-weight:300;color:rgba(240,230,212,.65);line-height:1.7;margin:0;">Mix <strong style="color:#e0b040;font-weight:500;">1–2 tsp</strong> with warm milk, water, or smoothie.<br>Best: morning, post-workout, or evening snack.</p>
+          </div>
+          <div style="margin-top:10px;background:rgba(240,230,212,.04);border:1px solid rgba(240,230,212,.07);border-radius:12px;padding:12px;text-align:center;">
+            <span style="font-size:11px;font-weight:500;color:#e0b040;display:block;margin-bottom:4px;">Coming Soon</span>
+            <span style="font-size:11px;color:rgba(240,230,212,.35);">Pricing announced at launch</span>
+          </div>
+        </div>
+        <button class="octa" onclick="window.open('https://wa.me/918600636999?text=Hi%20Nutora!%20Notify%20me%20when%20Energy%20Powder%20launches.')">Get Notified →</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section class="benefits" id="why">
+  <div class="benin">
+    <div class="bentxt">
+      <span class="seceye">Why Nutora</span>
+      <h2 class="sectitle reveal">Clean <em>ingredients,</em><br>honest nutrition</h2>
+      <p class="reveal" style="transition-delay:.1s">We make food the way your grandmother would — real ingredients, slow roasted, no shortcuts. No preservatives. No refined sugar. Just pure nutrition you can taste.</p>
+      <div class="benlist">
+        <div class="brow"><div class="bico">🌿</div><div class="btxt"><h4>Zero Preservatives</h4><p>No artificial additives, no hidden chemicals. Only what nature gives.</p></div></div>
+        <div class="brow" style="transition-delay:.1s"><div class="bico">🔥</div><div class="btxt"><h4>Low-Flame Roasted</h4><p>Slow-roasted separately to release aroma without destroying nutrition.</p></div></div>
+        <div class="brow" style="transition-delay:.2s"><div class="bico">👨‍👩‍👧</div><div class="btxt"><h4>For the Whole Family</h4><p>Kids, elders, fitness enthusiasts — clean nutrition for everyone.</p></div></div>
+        <div class="brow" style="transition-delay:.3s"><div class="bico">📦</div><div class="btxt"><h4>Small Batch, Made Fresh</h4><p>Packed in moisture-barrier pouches. Delivered from Pune to your door.</p></div></div>
+      </div>
+    </div>
+    <div class="benvis reveal" style="transition-delay:.15s">
+      <div class="bring"><div class="bringi"><div class="bctr"><span>100%</span><p>Plant Based</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW TO ORDER -->
+<section class="how" id="order">
+  <span class="seceye reveal">How to Order</span>
+  <h2 class="sectitle reveal" style="transition-delay:.08s">Simple. <em>Fast. Delivered.</em></h2>
+  <div class="howsteps">
+    <div class="hstep"><div class="snum">1</div><h3 class="stit">Browse Products</h3><p class="sdesc">Explore our 3 products. Hover the cards to see full ingredients &amp; pricing.</p></div>
+    <div class="hstep" style="transition-delay:.12s"><div class="snum">2</div><h3 class="stit">Choose Your Pack</h3><p class="sdesc">Pick your size — 200g, 250g, 500g or 1kg. Mix &amp; match products.</p></div>
+    <div class="hstep" style="transition-delay:.24s"><div class="snum">3</div><h3 class="stit">WhatsApp Us</h3><p class="sdesc">Drop a message with your order. We confirm, pack fresh &amp; dispatch.</p></div>
+    <div class="hstep" style="transition-delay:.36s"><div class="snum">4</div><h3 class="stit">Delivered Fresh</h3><p class="sdesc">Airtight pouches. 4–6 months shelf life. Zero preservatives.</p></div>
+  </div>
+  <a href="https://wa.me/918600636999?text=Hi%20Nutora!%20I'd%20like%20to%20place%20an%20order." class="howcta">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    Order on WhatsApp — +91 86006 36999
+  </a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p class="flogo">Nutora</p>
+  <p class="ftag">Clean Daily Nutrition — Pune, India</p>
+  <ul class="flinks">
+    <li><a href="#">Instagram</a></li>
+    <li><a href="https://wa.me/918600636999">WhatsApp</a></li>
+    <li><a href="#products">Products</a></li>
+    <li><a href="#why">About</a></li>
+  </ul>
+  <p class="fcopy">© 2025 Nutora. All rights reserved. Made with care in Pune, India.</p>
+</footer>
+
+<script>
+/* ── THEME TOGGLE ── */
+function toggleTheme(){
+  const html=document.documentElement;
+  const nxt=html.getAttribute('data-theme')==='dark'?'light':'dark';
+  html.setAttribute('data-theme',nxt);
+  localStorage.setItem('n-theme',nxt);
+  document.getElementById('i-sun').style.display =nxt==='dark'?'':'none';
+  document.getElementById('i-moon').style.display=nxt==='light'?'':'none';
+}
+(function(){
+  const t=document.documentElement.getAttribute('data-theme')||'dark';
+  if(t==='light'){
+    document.getElementById('i-sun').style.display='none';
+    document.getElementById('i-moon').style.display='';
+  }
+})();
+
+/* ── HERO CANVAS PARTICLES ── */
+const cv=document.getElementById('cvs'),ctx=cv.getContext('2d');
+let W,H;
+function rsz(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+rsz();addEventListener('resize',rsz);
+const COLS=['#c87030','#5a9030','#d09020','#8a6030','#b86820','#4a7820'];
+class Pt{
+  constructor(){this.init();}
+  init(){
+    this.x=Math.random()*W;this.y=H+20;
+    this.sz=Math.random()*7+2;this.type=Math.floor(Math.random()*4);
+    this.a=Math.random()*.22+.04;
+    this.vx=(Math.random()-.5)*.5;this.vy=-(Math.random()*.5+.12);
+    this.rot=Math.random()*Math.PI*2;this.rv=(Math.random()-.5)*.018;
+    this.col=COLS[Math.floor(Math.random()*COLS.length)];
+    this.w=Math.random()*Math.PI*2;this.ws=Math.random()*.015+.005;
+  }
+  tick(){
+    this.w+=this.ws;this.x+=this.vx+Math.sin(this.w)*.3;
+    this.y+=this.vy;this.rot+=this.rv;
+    if(this.y<-20)this.init();
+  }
+  draw(){
+    ctx.save();ctx.translate(this.x,this.y);ctx.rotate(this.rot);
+    ctx.globalAlpha=this.a;ctx.fillStyle=this.col;
+    const s=this.sz;
+    if(this.type===0){ctx.beginPath();ctx.arc(0,0,s*.55,0,Math.PI*2);ctx.fill();}
+    else if(this.type===1){ctx.beginPath();ctx.ellipse(0,0,s,s*.52,0,0,Math.PI*2);ctx.fill();}
+    else if(this.type===2){ctx.beginPath();ctx.ellipse(0,0,s*.38,s,0,0,Math.PI*2);ctx.fill();}
+    else{ctx.fillRect(-s*.3,-s*.5,s*.6,s);}
+    ctx.restore();
+  }
+}
+const pts=Array.from({length:80},()=>new Pt());
+pts.forEach(p=>{p.y=Math.random()*H;});
+(function loop(){ctx.clearRect(0,0,W,H);pts.forEach(p=>{p.tick();p.draw();});requestAnimationFrame(loop);})();
+
+/* ── CARD MINI PARTICLES ── */
+function seedPt(id,col,n){
+  const w=document.getElementById(id);if(!w)return;
+  const a=['fA','fB','fC'];
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div');
+    const sz=Math.random()*11+3,asp=Math.random()*.6+.4;
+    const br=Math.random()>.4?'50%':'3px';
+    el.style.cssText=`position:absolute;pointer-events:none;width:${sz}px;height:${sz*asp}px;background:${col};opacity:${(Math.random()*.26+.06).toFixed(2)};border-radius:${br};left:${(Math.random()*90+5).toFixed(1)}%;top:${(Math.random()*90+5).toFixed(1)}%;animation:${a[Math.floor(Math.random()*3)]} ${(Math.random()*8+5).toFixed(1)}s ease-in-out ${(Math.random()*5).toFixed(1)}s infinite;will-change:transform;`;
+    w.appendChild(el);
+  }
+}
+seedPt('pt-n','#c87030',18);
+seedPt('pt-s','#5a9030',18);
+seedPt('pt-e','#d09020',18);
+
+/* ── SCROLL REVEAL ── */
+const io=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('visible');io.unobserve(x.target);}});},{threshold:.12});
+document.querySelectorAll('.reveal,.brow,.hstep').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
